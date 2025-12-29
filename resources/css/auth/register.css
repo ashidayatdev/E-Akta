@@ -1,0 +1,13 @@
+.gradient-bg {
+    background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #3b82f6 100%);
+}
+
+.step-indicator {
+    transition: all 0.3s ease;
+}
+
+.step-active {
+    background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+    color: white;
+    transform: scale(1.05);
+}
