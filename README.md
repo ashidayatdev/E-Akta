@@ -1,59 +1,86 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# E-Akta
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Layanan akta kelahiran digital (Laravel 12). Dijalankan dengan **Podman** — tidak perlu XAMPP, PHP, Composer, Node, maupun MySQL di komputer.
 
-## About Laravel
+## Isi lingkungan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Service      | Fungsi                                   | Alamat                  |
+|--------------|------------------------------------------|-------------------------|
+| `app`        | PHP 8.3 + Apache + Chromium (untuk arsip JPG) | http://localhost:8000 |
+| `db`         | MariaDB 11.4 (pengganti MySQL XAMPP)     | `localhost:3307`        |
+| `phpmyadmin` | Kelola database                          | http://localhost:8080   |
+| `mailpit`    | Kotak masuk email lokal (OTP masuk ke sini) | http://localhost:8025 |
+| `node`       | Vite dev server (Tailwind/JS)            | http://localhost:5173   |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Pasang Podman
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Windows**
+```powershell
+winget install RedHat.Podman
+podman machine init
+podman machine start
+pip install podman-compose      # atau pasang Podman Desktop, compose sudah termasuk
+```
 
-## Learning Laravel
+**Linux (Ubuntu/Debian)**
+```bash
+sudo apt install podman podman-compose
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Cek: `podman --version` dan `podman-compose --version` (atau `podman compose version`).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+> Windows: untuk performa terbaik, simpan project di dalam WSL (mis. `\\wsl$\Ubuntu\home\kamu\e-akta`), bukan di `C:\`. Instalasi `vendor/` di drive Windows jauh lebih lambat.
 
-## Laravel Sponsors
+## 2. Jalankan
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+cd e-akta
+podman compose up -d --build        # atau: podman-compose up -d --build
+podman compose logs -f app          # pantau proses setup
+```
 
-### Premium Partners
+Pertama kali berjalan akan otomatis: membuat `.env`, `composer install`, `key:generate`, dan `migrate`. Tunggu sampai muncul `siap di http://localhost:8000` (beberapa menit). Service `node` juga menjalankan `npm install` sekali; CSS/JS baru tampil setelah selesai (`podman compose logs -f node`).
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Buka http://localhost:8000.
 
-## Contributing
+## Perintah sehari-hari
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+podman compose up -d                 # nyalakan
+podman compose down                  # matikan (data DB tetap aman di volume)
+podman compose down -v               # matikan + HAPUS data DB
 
-## Code of Conduct
+# Artisan: jalankan sebagai www-data agar file log/cache tidak jadi milik root
+podman compose exec -u www-data app php artisan migrate
+podman compose exec -u www-data app php artisan tinker
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Composer (sebagai root, bebas)
+podman compose exec app composer require nama/paket
+```
 
-## Security Vulnerabilities
+## Pindah data dari XAMPP
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Di phpMyAdmin XAMPP: pilih database lama → **Export** → simpan `.sql`.
+2. Buka http://localhost:8080 (login `root` / `root_secret`) → pilih database `e_akta` → **Import** → pilih file `.sql`.
+3. Berkas upload (`storage/app/public/...`) ikut terbawa karena folder project dipakai langsung oleh container.
 
-## License
+Jika sudah impor data lama, jangan jalankan `migrate:fresh` (akan menghapus semuanya).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Kredensial default
+
+| Item | Nilai |
+|------|-------|
+| Database | `e_akta` |
+| User / password | `eakta` / `eakta_secret` |
+| Root password | `root_secret` |
+
+Ini hanya untuk pengembangan lokal. Ubah di `compose.yaml` **dan** `.env` bersamaan jika ingin mengganti (lalu `podman compose down -v` agar DB dibuat ulang).
+
+## Troubleshooting
+
+- **CSS/JS tidak muncul / error `Vite manifest`** → pastikan container `node` jalan: `podman compose logs node`.
+- **`Permission denied` pada `storage/`** → `podman compose exec app chmod -R a+rwX storage bootstrap/cache`.
+- **Port 8000/8080/3307 sudah terpakai** → ubah angka kiri di bagian `ports` pada `compose.yaml`.
+- **Host Linux dengan SELinux** sudah ditangani lewat `security_opt: label=disable`.
+- **Database belum siap saat pertama start** → `podman compose restart app` (migrasi dijalankan ulang).
+- **Build produksi tanpa dev server**: `podman compose run --rm node sh -c "npm install && npm run build"` lalu hentikan service `node`.

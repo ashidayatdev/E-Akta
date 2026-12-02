@@ -797,8 +797,11 @@ const AdminDashboard = {
         // Initialize sidebar items
         this.initializeSidebarItems();
 
-        // Initialize dashboard
-        this.initializeDashboard();
+        // Initialize dashboard (kunci scroll hanya untuk layout dengan sidebar,
+        // supaya halaman guest seperti register/login tetap bisa di-scroll)
+        if (document.getElementById("sidebar")) {
+            this.initializeDashboard();
+        }
     },
 };
 

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brojol Aja Klalen - Layanan Akta Kelahiran Digital</title>
+    <title>E-Akta - Layanan Akta Kelahiran Digital</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
@@ -37,7 +37,7 @@
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
                 <div class="flex items-center space-x-3">
-                    <img src="{{ asset('images/logo/disdukcapil.png') }}" alt="Brojol Aja Klalen"
+                    <img src="{{ asset('images/logo/disdukcapil.png') }}" alt="E-Akta"
                         class="w-42 h-42 object-contain">
                 </div>
 
@@ -53,10 +53,14 @@
                 </div>
 
                 <!-- CTA Buttons -->
-                <div class="flex items-center space-x-4">
-                    <a href="/login"
-                        class="bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-6 py-2.5 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 shadow-md">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <a href="{{ route('login') }}"
+                        class="px-4 sm:px-5 py-2 text-sm sm:text-base rounded-lg border-2 border-blue-600 text-blue-600 font-semibold hover:bg-blue-50 transition-all duration-300">
                         Masuk
+                    </a>
+                    <a href="{{ route('register') }}"
+                        class="px-4 sm:px-5 py-2 text-sm sm:text-base rounded-lg border-2 border-transparent bg-origin-border bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold shadow-md hover:shadow-lg transition-all duration-300">
+                        Daftar
                     </a>
                 </div>
             </div>
@@ -72,7 +76,7 @@
                     <div class="relative">
                         <!-- Main Image Container -->
                         <div class="flex justify-center">
-                            <img src="{{ asset('images/logo/logo.png') }}" alt="Brojol Aja Klalen"
+                            <img src="{{ asset('images/logo/logo.png') }}" alt="E-Akta"
                                 class="w-[420px] h-auto object-contain">
                         </div>
 
@@ -290,10 +294,10 @@
                 <!-- Company -->
                 <div class="md:w-1/2">
                     <div class="flex items-center space-x-4 mb-6">
-                        <img src="{{ asset('images/logo/logo.png') }}" alt="Brojol Aja Klalen"
+                        <img src="{{ asset('images/logo/logo.png') }}" alt="E-Akta"
                             class="w-12 h-12 object-contain rounded-lg">
                         <div>
-                            <h3 class="text-xl font-bold">Brojol Aja Klalen</h3>
+                            <h3 class="text-xl font-bold">E-Akta</h3>
                             <span class="text-sm text-cyan-300">Layanan Kelahiran Digital</span>
                         </div>
                     </div>
@@ -309,13 +313,13 @@
                         <h4 class="font-semibold text-lg mb-6 text-white border-l-4 border-cyan-400 pl-3">Kontak Kami
                         </h4>
                         <div class="space-y-4 text-gray-300">
-                            <a href="mailto:hello@brojolajaklalen.id"
+                            <a href="mailto:hello@eakta.id"
                                 class="flex items-center hover:text-cyan-300 transition-colors duration-300 group">
                                 <div
                                     class="w-8 h-8 bg-blue-900/50 rounded-full flex items-center justify-center mr-3 group-hover:bg-blue-800 transition-colors">
                                     <i class="fas fa-envelope text-cyan-400 text-sm"></i>
                                 </div>
-                                hello@brojolajaklalen.id
+                                hello@eakta.id
                             </a>
                             <div class="flex items-center hover:text-cyan-300 transition-colors duration-300">
                                 <div class="w-8 h-8 bg-blue-900/50 rounded-full flex items-center justify-center mr-3">
@@ -335,7 +339,7 @@
             </div>
 
             <div class="border-t border-gray-700 mt-12 pt-8 text-center text-gray-400 text-sm">
-                <p>&copy; 2025 Brojol Aja Klalen. Seluruh hak cipta dilindungi.</p>
+                <p>&copy; 2025 E-Akta. Seluruh hak cipta dilindungi.</p>
                 <p class="mt-2 text-xs text-gray-500">Terintegrasi dengan Dinas Dukcapil Kota Cirebon</p>
             </div>
         </div>

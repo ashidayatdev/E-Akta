@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Lupa Password - Brojol Aja Klalen')
+@section('title', 'Lupa Password - E-Akta')
 
 @section('content')
     @include('auth.forgot.steps.' . $step)

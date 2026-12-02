@@ -1,0 +1,42 @@
+# Image aplikasi E-Akta (PHP 8.3 + Apache + Composer + Chromium untuk Browsershot)
+FROM docker.io/library/php:8.4-apache-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    COMPOSER_ALLOW_SUPERUSER=1 \
+    COMPOSER_HOME=/tmp/composer \
+    HOME=/tmp \
+    PUPPETEER_SKIP_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
+    NODE_PATH=/usr/lib/node_modules
+
+# Paket sistem + ekstensi PHP yang dibutuhkan (lihat composer.lock: gd, zip, mbstring, xml, dll)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git unzip curl ca-certificates \
+        libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
+        libicu-dev libonig-dev libxml2-dev \
+        chromium fonts-liberation fonts-noto-core fonts-noto-color-emoji \
+        nodejs npm \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring gd zip intl bcmath exif opcache \
+    && a2enmod rewrite headers \
+    && npm install -g puppeteer@24 \
+    && npm cache clean --force \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=docker.io/library/composer:2 /usr/bin/composer /usr/bin/composer
+
+COPY apache.conf /etc/apache2/sites-available/000-default.conf
+COPY php.ini /usr/local/etc/php/conf.d/zz-eakta.ini
+COPY entrypoint.sh /usr/local/bin/eakta-entrypoint
+RUN sed -i 's/\r$//' /usr/local/bin/eakta-entrypoint \
+    && chmod +x /usr/local/bin/eakta-entrypoint \
+    && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
+    && a2enconf servername \
+    # file yang dibuat Apache/PHP bisa ditulis oleh user host (penting untuk bind mount)
+    && echo "umask 000" >> /etc/apache2/envvars
+
+WORKDIR /var/www/html
+EXPOSE 80
+
+ENTRYPOINT ["eakta-entrypoint"]
+CMD ["apache2-foreground"]

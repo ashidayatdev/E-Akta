@@ -110,13 +110,13 @@
         </button>
 
         <!-- Register Link -->
-        {{-- <div class="text-center">
+        <div class="text-center">
             <p class="text-gray-600">
                 Belum punya akun?
                 <a href="/register" class="font-semibold text-blue-600 hover:text-blue-500 transition-colors">
                     Daftar sekarang
                 </a>
             </p>
-        </div> --}}
+        </div>
     </form>
 </div>

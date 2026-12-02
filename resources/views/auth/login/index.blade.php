@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Login - Brojol Aja Klalen')
+@section('title', 'Login - E-Akta')
 
 @section('content')
     @include('auth.login.form')

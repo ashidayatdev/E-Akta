@@ -21,7 +21,7 @@ class OtpMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Kode OTP eBidan')
+        return $this->subject('Kode OTP E-Akta')
                     ->view('emails.otp')
                     ->with([
                         'code' => $this->code,

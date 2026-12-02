@@ -22,7 +22,7 @@ class RegisterController extends Controller
 
     public function registerForm()
     {
-        return view('auth.login.index');
+        return view('auth.register.index', ['step' => 'form']);
     }
 
     public function register(Request $request)

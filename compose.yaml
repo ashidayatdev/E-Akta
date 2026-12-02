@@ -1,0 +1,88 @@
+# E-Akta - lingkungan pengembangan dengan Podman
+# Jalankan: podman compose up -d --build
+#
+# Catatan: nilai DB di bawah harus sama dengan yang ada di file .env
+# (default .env.example sudah disamakan).
+
+services:
+  app:
+    build:
+      context: ./podman
+      dockerfile: Containerfile
+    image: localhost/e-akta-app:latest
+    container_name: e-akta-app
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      RUN_MIGRATIONS: "true"
+    depends_on:
+      - db
+      - mailpit
+    security_opt:
+      - label=disable        # supaya bind mount bisa dipakai di host dengan SELinux (Fedora/RHEL)
+    restart: unless-stopped
+
+  # Pengganti MySQL/MariaDB bawaan XAMPP
+  db:
+    image: docker.io/library/mariadb:11.4
+    container_name: e-akta-db
+    environment:
+      MARIADB_ROOT_PASSWORD: root_secret
+      MARIADB_DATABASE: e_akta
+      MARIADB_USER: eakta
+      MARIADB_PASSWORD: eakta_secret
+    ports:
+      - "3307:3306"          # 3307 di host agar tidak bentrok dengan MySQL XAMPP (3306)
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Pengganti phpMyAdmin bawaan XAMPP
+  phpmyadmin:
+    image: docker.io/library/phpmyadmin:5
+    container_name: e-akta-pma
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 128M
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  # Penangkap email lokal (OTP registrasi / lupa password masuk ke sini, tidak benar-benar terkirim)
+  mailpit:
+    image: docker.io/axllent/mailpit:latest
+    container_name: e-akta-mailpit
+    ports:
+      - "8025:8025"
+    restart: unless-stopped
+
+  # Vite dev server (Tailwind + JS). Wajib jalan agar CSS/JS halaman tampil.
+  node:
+    image: docker.io/library/node:22-bookworm-slim
+    container_name: e-akta-node
+    working_dir: /var/www/html
+    command: sh -c "npm install && npm run dev"
+    environment:
+      PUPPETEER_SKIP_DOWNLOAD: "true"
+      VITE_USE_POLLING: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/var/www/html
+      - node_modules:/var/www/html/node_modules
+    security_opt:
+      - label=disable
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  node_modules:

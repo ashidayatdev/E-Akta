@@ -16,7 +16,7 @@
                             </p>
 
                             <p style="margin:0 0 16px 0; font-size:14px; color:#333333; line-height:1.6;">
-                                Berikut adalah kode OTP yang dapat digunakan untuk melakukan verifikasi akun <strong>eBidan</strong>:
+                                Berikut adalah kode OTP yang dapat digunakan untuk melakukan verifikasi akun <strong>E-Akta</strong>:
                             </p>
 
                             <div style="text-align:center; margin:24px 0;">

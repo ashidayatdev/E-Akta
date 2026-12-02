@@ -894,12 +894,19 @@ class CertificateController extends Controller
 
         $imagePath = storage_path('app/public/archives/' . $fileName);
         
-        Browsershot::html($html)
-            ->setOption('args', ['--disable-web-security'])
+        $browsershot = Browsershot::html($html)
+            // --no-sandbox & --disable-dev-shm-usage dibutuhkan agar Chromium berjalan di dalam container
+            ->setOption('args', ['--disable-web-security', '--no-sandbox', '--disable-dev-shm-usage'])
             ->windowSize(794, 1123)
             ->deviceScaleFactor(2)
-            ->fullPage()
-            ->save($imagePath);
+            ->fullPage();
+
+        // Di container, path Chromium diisi lewat PUPPETEER_EXECUTABLE_PATH (di XAMPP dibiarkan default)
+        if ($chromePath = getenv('PUPPETEER_EXECUTABLE_PATH')) {
+            $browsershot->setChromePath($chromePath);
+        }
+
+        $browsershot->save($imagePath);
 
         return response()->download($imagePath, $fileName)->deleteFileAfterSend(true);
     }

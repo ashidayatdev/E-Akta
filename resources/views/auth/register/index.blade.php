@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Registrasi - Brojol Aja Klalen')
+@section('title', 'Registrasi - E-Akta')
 
 @section('content')
     @include('auth.register.steps.' . $step)
